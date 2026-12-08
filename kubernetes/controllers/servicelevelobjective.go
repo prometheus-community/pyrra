@@ -19,6 +19,8 @@ package controllers
 import (
 	"context"
 	"fmt"
+	"maps"
+	"strings"
 	"time"
 
 	kitlog "github.com/go-kit/log"
@@ -556,6 +558,13 @@ func makeSplitPrometheusRules(kubeObjective pyrrav1alpha1.ServiceLevelObjective,
 }
 
 func newPrometheusRule(kubeObjective pyrrav1alpha1.ServiceLevelObjective, lbls map[string]string, spec monitoringv1.PrometheusRuleSpec) *monitoringv1.PrometheusRule {
+	// Kyverno owns generation labels and rejects them on resources created by Pyrra.
+	ruleLabels := maps.Clone(lbls)
+	maps.DeleteFunc(ruleLabels, func(key, value string) bool {
+		return strings.HasPrefix(key, "generate.kyverno.io/") ||
+			(key == "app.kubernetes.io/managed-by" && value == "kyverno")
+	})
+
 	isController := true
 	return &monitoringv1.PrometheusRule{
 		TypeMeta: metav1.TypeMeta{
@@ -565,7 +574,7 @@ func newPrometheusRule(kubeObjective pyrrav1alpha1.ServiceLevelObjective, lbls m
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      kubeObjective.GetName(),
 			Namespace: kubeObjective.GetNamespace(),
-			Labels:    lbls,
+			Labels:    ruleLabels,
 			OwnerReferences: []metav1.OwnerReference{
 				{
 					APIVersion: kubeObjective.APIVersion,
