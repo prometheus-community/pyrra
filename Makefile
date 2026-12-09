@@ -53,7 +53,7 @@ deploy: manifests
 lint: fmt vet
 
 # renovate: datasource=github-releases depName=golangci/golangci-lint
-GOLANGCI_LINT_VERSION ?= v2.15.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 # Used by the golangci-lint workflow synced from prometheus/prometheus.
 .PHONY: print-golangci-lint-version
