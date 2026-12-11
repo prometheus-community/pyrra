@@ -189,6 +189,12 @@ work with. It's designed to work alongside a Prometheus.
 
 ## Configuration Options
 
+Every flag can also be set with an environment variable named `PYRRA_` followed by the flag name in upper case with
+dashes replaced by underscores, for example `--prometheus-basic-auth-password` is read from
+`PYRRA_PROMETHEUS_BASIC_AUTH_PASSWORD`. This allows secrets to be injected from a Kubernetes `Secret` with
+`valueFrom.secretKeyRef` instead of being written into the container arguments. A flag given on the command line takes
+precedence over its environment variable. `pyrra <command> --help` shows the variable for each flag.
+
 ### API Command Flags
 
 When running `pyrra api`, you can configure various options:

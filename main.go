@@ -60,7 +60,7 @@ var (
 )
 
 var CLI struct {
-	Version kong.VersionFlag `help:"Print version information and quit."`
+	Version kong.VersionFlag `env:"-" help:"Print version information and quit."`
 	LoggerConfig
 	API struct {
 		PrometheusURL               *url.URL          `default:"http://localhost:9090" help:"The URL to the Prometheus to query."`
@@ -119,10 +119,20 @@ var CLI struct {
 	} `cmd:"" help:"Read SLO config files and rewrites them as Prometheus rules and alerts."`
 }
 
-func main() {
-	ctx := kong.Parse(&CLI,
+// envPrefix is prepended to the upper-cased flag name to build the environment
+// variable that can set it, e.g. --prometheus-basic-auth-password is read from
+// PYRRA_PROMETHEUS_BASIC_AUTH_PASSWORD.
+const envPrefix = "PYRRA"
+
+func kongOptions() []kong.Option {
+	return []kong.Option{
 		kong.Vars{"version": version + " (" + commit + ")"},
-	)
+		kong.DefaultEnvars(envPrefix),
+	}
+}
+
+func main() {
+	ctx := kong.Parse(&CLI, kongOptions()...)
 
 	logger := configureLogger(CLI.LoggerConfig)
 	level.Info(logger).Log("msg", "starting Pyrra", "version", version, "commit", commit)
