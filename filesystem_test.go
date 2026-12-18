@@ -8,7 +8,7 @@ import (
 	"github.com/prometheus/prometheus/model/labels"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pyrra-dev/pyrra/slo"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 func TestReloadEndpoint(t *testing.T) {

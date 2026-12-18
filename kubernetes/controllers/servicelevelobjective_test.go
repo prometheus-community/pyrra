@@ -11,8 +11,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 
-	pyrrav1alpha1 "github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
-	"github.com/pyrra-dev/pyrra/slo"
+	pyrrav1alpha1 "github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 var (
