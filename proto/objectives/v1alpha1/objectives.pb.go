@@ -2361,7 +2361,7 @@ const file_objectives_v1alpha1_objectives_proto_rawDesc = "" +
 	"\aPreview\x12#.objectives.v1alpha1.PreviewRequest\x1a$.objectives.v1alpha1.PreviewResponse\"\x00\x12}\n" +
 	"\x14PreviewGraphDuration\x120.objectives.v1alpha1.PreviewGraphDurationRequest\x1a1.objectives.v1alpha1.PreviewGraphDurationResponse\"\x002h\n" +
 	"\x17ObjectiveBackendService\x12M\n" +
-	"\x04List\x12 .objectives.v1alpha1.ListRequest\x1a!.objectives.v1alpha1.ListResponse\"\x00BIZGgithub.com/pyrra-dev/pyrra/proto/objectives/v1alpha1;objectivesv1alpha1b\x06proto3"
+	"\x04List\x12 .objectives.v1alpha1.ListRequest\x1a!.objectives.v1alpha1.ListResponse\"\x00BTZRgithub.com/prometheus-community/pyrra/proto/objectives/v1alpha1;objectivesv1alpha1b\x06proto3"
 
 var (
 	file_objectives_v1alpha1_objectives_proto_rawDescOnce sync.Once
