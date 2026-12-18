@@ -49,8 +49,8 @@ release:
   footer: |
     ## Docker images
 
-    `docker pull ghcr.io/pyrra-dev/pyrra:{{ .Tag }}`
-    `podman pull ghcr.io/pyrra-dev/pyrra:{{ .Tag }}`
+    `docker pull ghcr.io/prometheus-community/pyrra:{{ .Tag }}`
+    `podman pull ghcr.io/prometheus-community/pyrra:{{ .Tag }}`
 
 changelog:
   sort: asc

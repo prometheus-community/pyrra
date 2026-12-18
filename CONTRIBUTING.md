@@ -1,6 +1,6 @@
 # How to Contribute
 
-If you want to add a new feature please [open an issue](https://github.com/pyrra-dev/pyrra/issues/new) first.
+If you want to add a new feature please [open an issue](https://github.com/prometheus-community/pyrra/issues/new) first.
 
 ## Git Workflow
 

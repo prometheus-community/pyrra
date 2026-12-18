@@ -20,11 +20,11 @@ import (
 	"github.com/prometheus/prometheus/model/rulefmt"
 	"github.com/prometheus/prometheus/promql/parser"
 	"github.com/stretchr/testify/require"
+	"go.yaml.in/yaml/v3"
 	"google.golang.org/protobuf/types/known/durationpb"
-	"gopkg.in/yaml.v3"
 
-	objectivesv1alpha1 "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1"
-	"github.com/pyrra-dev/pyrra/slo"
+	objectivesv1alpha1 "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 func TestMatrixToValues(t *testing.T) {

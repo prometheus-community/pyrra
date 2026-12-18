@@ -27,7 +27,7 @@ spec:
       containers:
       - args:
         - kubernetes
-        image: ghcr.io/pyrra-dev/pyrra:v0.9.0
+        image: ghcr.io/prometheus-community/pyrra:v0.9.0
         name: pyrra
         ports:
         - containerPort: 9099

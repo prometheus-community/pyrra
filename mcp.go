@@ -20,7 +20,7 @@ import (
 	toon "github.com/toon-format/toon-go"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	objectivesv1alpha1 "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1"
+	objectivesv1alpha1 "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1"
 )
 
 // mcpServer exposes the Pyrra ObjectiveService as MCP tools. It mirrors the two

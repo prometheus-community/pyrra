@@ -7,7 +7,7 @@ package prometheusv1connect
 import (
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1 "github.com/pyrra-dev/pyrra/proto/prometheus/v1"
+	v1 "github.com/prometheus-community/pyrra/proto/prometheus/v1"
 	sync "sync"
 )
 

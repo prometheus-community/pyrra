@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	pyrrav1alpha1 "github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
+	pyrrav1alpha1 "github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
 )
 
 // Test_validatorInterface verifies ServiceLevelObjective implements admission.Validator.

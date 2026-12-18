@@ -9,7 +9,7 @@ import (
 	prometheusapiv1 "github.com/prometheus/client_golang/api/prometheus/v1"
 	"github.com/prometheus/common/model"
 
-	v1 "github.com/pyrra-dev/pyrra/proto/prometheus/v1"
+	v1 "github.com/prometheus-community/pyrra/proto/prometheus/v1"
 )
 
 type prometheusServer struct {

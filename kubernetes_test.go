@@ -13,8 +13,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 
-	pyrrav1alpha1 "github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
-	objectivesv1alpha1 "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1"
+	pyrrav1alpha1 "github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
+	objectivesv1alpha1 "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1"
 )
 
 var (

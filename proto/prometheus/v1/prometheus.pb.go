@@ -1009,7 +1009,7 @@ const file_prometheus_v1_prometheus_proto_rawDesc = "" +
 	"QueryRange\x12 .prometheus.v1.QueryRangeRequest\x1a!.prometheus.v1.QueryRangeResponse\"\x00\x12S\n" +
 	"\n" +
 	"LabelNames\x12 .prometheus.v1.LabelNamesRequest\x1a!.prometheus.v1.LabelNamesResponse\"\x00\x12V\n" +
-	"\vLabelValues\x12!.prometheus.v1.LabelValuesRequest\x1a\".prometheus.v1.LabelValuesResponse\"\x00B=Z;github.com/pyrra-dev/pyrra/proto/prometheus/v1;prometheusv1b\x06proto3"
+	"\vLabelValues\x12!.prometheus.v1.LabelValuesRequest\x1a\".prometheus.v1.LabelValuesResponse\"\x00BHZFgithub.com/prometheus-community/pyrra/proto/prometheus/v1;prometheusv1b\x06proto3"
 
 var (
 	file_prometheus_v1_prometheus_proto_rawDescOnce sync.Once

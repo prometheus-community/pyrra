@@ -40,7 +40,7 @@ services:
       - grafana_data:/var/lib/grafana
 
   pyrra-api:
-    image: ghcr.io/pyrra-dev/pyrra:v0.9.0
+    image: ghcr.io/prometheus-community/pyrra:v0.9.0
     container_name: pyrra_api
     restart: always
     command:
@@ -57,7 +57,7 @@ services:
       - pyrra
 
   pyrra-filesystem:
-    image: ghcr.io/pyrra-dev/pyrra:v0.9.0
+    image: ghcr.io/prometheus-community/pyrra:v0.9.0
     user: root
     container_name: pyrra_filesystem
     restart: always

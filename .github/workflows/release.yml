@@ -12,7 +12,7 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
-  GORELEASER_VERSION: v1.20.0
+  GORELEASER_VERSION: v1.26.2
 
 permissions:
   contents: read

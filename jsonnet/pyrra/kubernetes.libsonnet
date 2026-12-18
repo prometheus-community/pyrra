@@ -5,7 +5,7 @@
         pyrra: error 'must provide version',
       },
       images+: {
-        pyrra+: 'ghcr.io/pyrra-dev/pyrra:v' + $.values.common.versions.pyrra,
+        pyrra+: 'ghcr.io/prometheus-community/pyrra:v' + $.values.common.versions.pyrra,
       },
     },
     pyrra+: {
