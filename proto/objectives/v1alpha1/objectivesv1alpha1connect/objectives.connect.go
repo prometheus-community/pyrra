@@ -7,7 +7,7 @@ package objectivesv1alpha1connect
 import (
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1alpha1 "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1"
+	v1alpha1 "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1"
 	sync "sync"
 )
 

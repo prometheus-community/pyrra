@@ -5,7 +5,7 @@ package objectives.v1alpha1;
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1;objectivesv1alpha1";
+option go_package = "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1;objectivesv1alpha1";
 
 service ObjectiveService {
   rpc List(ListRequest) returns (ListResponse) {}

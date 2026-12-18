@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package prometheus.v1;
 
-option go_package = "github.com/pyrra-dev/pyrra/proto/prometheus/v1;prometheusv1";
+option go_package = "github.com/prometheus-community/pyrra/proto/prometheus/v1;prometheusv1";
 
 service PrometheusService {
   rpc Query(QueryRequest) returns (QueryResponse) {}
