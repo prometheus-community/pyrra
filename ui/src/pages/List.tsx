@@ -433,6 +433,38 @@ const VolumeWarningTooltip = ({
 }
 
 const emptyData: row[] = []
+const columnVisibilityKey = 'pyrra:list:column-visibility'
+
+const loadColumnVisibility = (): VisibilityState => {
+  const visibility: VisibilityState = {
+    lset: true,
+    window: true,
+    objective: true,
+    latency: true,
+    errors: false,
+    total: false,
+    availability: true,
+    budget: true,
+    alerts: true,
+  }
+
+  try {
+    const stored = localStorage.getItem(columnVisibilityKey)
+    if (stored === null) return visibility
+
+    const saved: unknown = JSON.parse(stored)
+    if (typeof saved !== 'object' || saved === null) return visibility
+
+    for (const [id, visible] of Object.entries(saved)) {
+      if (Object.hasOwn(visibility, id) && typeof visible === 'boolean') {
+        visibility[id] = visible
+      }
+    }
+  } catch {
+    // Keep the defaults if storage is unavailable or the saved JSON is invalid.
+  }
+  return visibility
+}
 
 const List = () => {
   document.title = 'Objectives - Pyrra'
@@ -458,18 +490,15 @@ const List = () => {
   const [table, dispatchTable] = useReducer(tableReducer, initialTableState)
 
   const [sorting, setSorting] = React.useState<SortingState>([{id: 'budget', desc: false}])
-  // TODO: Persist the column visibility in the browser's state
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-    lset: true,
-    window: true,
-    objective: true,
-    latency: true,
-    errors: false,
-    total: false,
-    availability: true,
-    budget: true,
-    alerts: true,
-  })
+  const [columnVisibility, setColumnVisibility] = useState(loadColumnVisibility)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(columnVisibilityKey, JSON.stringify(columnVisibility))
+    } catch {
+      // The table still works in memory when the browser blocks writes.
+    }
+  }, [columnVisibility])
 
   const updateFilter = (lset: Labels) => {
     const updated: Labels = {...filterLabels, ...lset}
