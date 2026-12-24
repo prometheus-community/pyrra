@@ -12,8 +12,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 	"sigs.k8s.io/yaml"
 
-	"github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
-	"github.com/pyrra-dev/pyrra/slo"
+	"github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 var examples = []struct {

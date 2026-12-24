@@ -36,9 +36,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/yaml"
 
-	pyrrav1alpha1 "github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
-	"github.com/pyrra-dev/pyrra/mimir"
-	"github.com/pyrra-dev/pyrra/slo"
+	pyrrav1alpha1 "github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
+	"github.com/prometheus-community/pyrra/mimir"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 // ServiceLevelObjectiveReconciler reconciles a ServiceLevelObjective object.

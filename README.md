@@ -6,7 +6,7 @@
 </p>
 <p align="center"><img src="docs/screenshot-readme.png" width=700 alt="Screenshot of Pyrra"></p>
 
-<p align="center"><a href="https://github.com/pyrra-dev/pyrra/tree/main/examples/grafana">Dashboards</a> to visualize SLOs in Grafana:</p>
+<p align="center"><a href="https://github.com/prometheus-community/pyrra/tree/main/examples/grafana">Dashboards</a> to visualize SLOs in Grafana:</p>
 
 <p align="center"><img src="examples/grafana/detail.png" width=700 alt="Pyrra Grafana dashboard"></p>
 
@@ -231,7 +231,7 @@ pyrra api \
 
 ## API Documentation
 
-Auto-generated CRD API documentation is available at [doc.crds.dev/github.com/pyrra-dev/pyrra](https://doc.crds.dev/github.com/pyrra-dev/pyrra).
+Auto-generated CRD API documentation is available at [doc.crds.dev/github.com/prometheus-community/pyrra](https://doc.crds.dev/github.com/prometheus-community/pyrra).
 
 ## Tech Stack
 

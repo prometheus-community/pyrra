@@ -44,11 +44,11 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
-	pyrrav1alpha1 "github.com/pyrra-dev/pyrra/kubernetes/api/v1alpha1"
-	"github.com/pyrra-dev/pyrra/kubernetes/controllers"
-	"github.com/pyrra-dev/pyrra/mimir"
-	objectivesv1alpha1 "github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1"
-	"github.com/pyrra-dev/pyrra/proto/objectives/v1alpha1/objectivesv1alpha1connect"
+	pyrrav1alpha1 "github.com/prometheus-community/pyrra/kubernetes/api/v1alpha1"
+	"github.com/prometheus-community/pyrra/kubernetes/controllers"
+	"github.com/prometheus-community/pyrra/mimir"
+	objectivesv1alpha1 "github.com/prometheus-community/pyrra/proto/objectives/v1alpha1"
+	"github.com/prometheus-community/pyrra/proto/objectives/v1alpha1/objectivesv1alpha1connect"
 	// +kubebuilder:scaffold:imports
 )
 

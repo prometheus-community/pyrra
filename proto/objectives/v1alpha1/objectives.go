@@ -9,7 +9,7 @@ import (
 	"github.com/prometheus/prometheus/util/strutil"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"github.com/pyrra-dev/pyrra/slo"
+	"github.com/prometheus-community/pyrra/slo"
 )
 
 func ToInternal(o *Objective) slo.Objective {
