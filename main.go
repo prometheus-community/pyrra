@@ -59,10 +59,11 @@ var (
 	commit  = "none"
 )
 
-var CLI struct {
+type cliConfig struct {
 	Version kong.VersionFlag `help:"Print version information and quit."`
 	LoggerConfig
 	API struct {
+		ListenAddr                  string            `default:":9099" help:"The address the HTTP server binds to."`
 		PrometheusURL               *url.URL          `default:"http://localhost:9090" help:"The URL to the Prometheus to query."`
 		PrometheusExternalURL       *url.URL          `help:"The URL for the UI to redirect users to when opening Prometheus. If empty the same as prometheus.url"`
 		GrafanaExternalURL          *url.URL          `help:"The URL for the UI to redirect users to Grafana Explore page"`
@@ -81,6 +82,7 @@ var CLI struct {
 		EnablePrometheus3Migration  bool              `default:"true" help:"Enable Prometheus 3 migration mode that makes queries compatible with both Prometheus 2 and 3. Enabled by default; pass --enable-prometheus-3-migration=false to opt out."`
 	} `cmd:"" help:"Runs Pyrra's API and UI."`
 	Filesystem struct {
+		ListenAddr                 string   `default:":9444" help:"The address the HTTP server binds to."`
 		ConfigFiles                string   `default:"/etc/pyrra/*.yaml" help:"The folder where Pyrra finds the config files to use. Any non yaml files will be ignored."`
 		PrometheusURL              *url.URL `default:"http://localhost:9090" help:"The URL to the Prometheus to query."`
 		ReloadURL                  *url.URL `default:"" help:"The URL to POST to when reloading the generated rules. Defaults to the Prometheus URL's /-/reload endpoint. Set this when the reload endpoint lives behind a route prefix or on a separate component like Thanos Rule."`
@@ -90,6 +92,7 @@ var CLI struct {
 		ExternalURL                *url.URL `default:"" help:"The URL for Pyrra to be included in alert annotations. This will be used to generate direct links to the Pyrra UI in alerts."`
 	} `cmd:"" help:"Runs Pyrra's filesystem operator and backend for the API."`
 	Kubernetes struct {
+		ListenAddr                 string   `default:":9444" help:"The address the HTTP server binds to."`
 		MetricsAddr                string   `default:":8080" help:"The address the metric endpoint binds to."`
 		ConfigMapMode              bool     `default:"false" help:"If the generated recording rules should instead be saved to config maps in the default Prometheus format."`
 		GenericRules               bool     `default:"false" help:"Enabled generic recording rules generation to make it easier for tools like Grafana."`
@@ -118,6 +121,8 @@ var CLI struct {
 		ExternalURL                *url.URL `default:"" help:"The URL for Pyrra to be included in alert annotations. This will be used to generate direct links to the Pyrra UI in alerts."`
 	} `cmd:"" help:"Read SLO config files and rewrites them as Prometheus rules and alerts."`
 }
+
+var CLI cliConfig
 
 func main() {
 	ctx := kong.Parse(&CLI,
@@ -248,6 +253,7 @@ func main() {
 			logger,
 			reg,
 			client,
+			CLI.API.ListenAddr,
 			externalDatasourceURL,
 			CLI.API.APIURL,
 			CLI.API.GrafanaExternalOrgID,
@@ -263,6 +269,7 @@ func main() {
 			logger,
 			reg,
 			client,
+			CLI.Filesystem.ListenAddr,
 			CLI.Filesystem.ConfigFiles,
 			CLI.Filesystem.PrometheusFolder,
 			CLI.Filesystem.GenericRules,
@@ -273,6 +280,7 @@ func main() {
 	case "kubernetes":
 		code = cmdKubernetes(
 			logger,
+			CLI.Kubernetes.ListenAddr,
 			CLI.Kubernetes.MetricsAddr,
 			CLI.Kubernetes.ConfigMapMode,
 			CLI.Kubernetes.GenericRules,
@@ -305,6 +313,7 @@ func cmdAPI(
 	logger log.Logger,
 	reg *prometheus.Registry,
 	promClient api.Client,
+	listenAddr string,
 	externalDatasourceURL, apiURL *url.URL,
 	externalGrafanaOrgID, externalGrafanaDatasourceID string,
 	routePrefix, uiRoutePrefix string,
@@ -503,7 +512,7 @@ func cmdAPI(
 
 	{
 		httpServer := &http.Server{
-			Addr:      ":9099",
+			Addr:      listenAddr,
 			Handler:   r,
 			Protocols: httpProtocols(),
 			TLSConfig: &tls.Config{},
@@ -511,9 +520,10 @@ func cmdAPI(
 		gr.Add(
 			func() error {
 				if tlsCertFile != "" && tlsPrivateKeyFile != "" {
-					level.Info(logger).Log("msg", "serving using TLS", "cert", tlsCertFile, "key", tlsPrivateKeyFile)
+					level.Info(logger).Log("msg", "serving using TLS", "address", httpServer.Addr, "cert", tlsCertFile, "key", tlsPrivateKeyFile)
 					return httpServer.ListenAndServeTLS(tlsCertFile, tlsPrivateKeyFile)
 				}
+				level.Info(logger).Log("msg", "starting up HTTP API", "address", httpServer.Addr)
 				return httpServer.ListenAndServe()
 			},
 			func(error) {
