@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"github.com/alecthomas/kong"
 	"github.com/dgraph-io/ristretto/v2"
 	"github.com/go-kit/log"
 	prometheusapiv1 "github.com/prometheus/client_golang/api/prometheus/v1"
@@ -830,4 +831,64 @@ spec:
 		require.Error(t, err)
 		require.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
 	})
+}
+
+func TestCLIListenAddr(t *testing.T) {
+	tests := []struct {
+		name     string
+		args     []string
+		wantAddr func(cli cliConfig) string
+		expected string
+	}{
+		{
+			name:     "api default",
+			args:     []string{"api"},
+			wantAddr: func(cli cliConfig) string { return cli.API.ListenAddr },
+			expected: ":9099",
+		},
+		{
+			name:     "api custom listen-addr",
+			args:     []string{"api", "--listen-addr=127.0.0.1:9099"},
+			wantAddr: func(cli cliConfig) string { return cli.API.ListenAddr },
+			expected: "127.0.0.1:9099",
+		},
+		{
+			name:     "filesystem default",
+			args:     []string{"filesystem"},
+			wantAddr: func(cli cliConfig) string { return cli.Filesystem.ListenAddr },
+			expected: ":9444",
+		},
+		{
+			name:     "filesystem custom listen-addr",
+			args:     []string{"filesystem", "--listen-addr=127.0.0.1:9444"},
+			wantAddr: func(cli cliConfig) string { return cli.Filesystem.ListenAddr },
+			expected: "127.0.0.1:9444",
+		},
+		{
+			name:     "kubernetes default",
+			args:     []string{"kubernetes"},
+			wantAddr: func(cli cliConfig) string { return cli.Kubernetes.ListenAddr },
+			expected: ":9444",
+		},
+		{
+			name:     "kubernetes custom listen-addr",
+			args:     []string{"kubernetes", "--listen-addr=127.0.0.1:9444"},
+			wantAddr: func(cli cliConfig) string { return cli.Kubernetes.ListenAddr },
+			expected: "127.0.0.1:9444",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var cli cliConfig
+			parser, err := kong.New(&cli)
+			require.NoError(t, err)
+
+			_, err = parser.Parse(tt.args)
+			require.NoError(t, err)
+			require.Equal(t, tt.expected, tt.wantAddr(cli))
+		})
+	}
 }
