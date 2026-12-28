@@ -198,6 +198,46 @@ func Test_makePrometheusRule(t *testing.T) {
 	}
 }
 
+func Test_PrometheusRuleFiltersKyvernoLabels(t *testing.T) {
+	const (
+		generationLabel = "generate.kyverno.io/policy-name"
+		managedByLabel  = "app.kubernetes.io/managed-by"
+	)
+	objective := httpSLO.DeepCopy()
+	objective.Labels[generationLabel] = "generate-slo"
+	objective.Labels[managedByLabel] = "kyverno"
+	original := objective.DeepCopy()
+
+	want := map[string]string{slo.PropagationLabelsPrefix + "team": "foo", "team": "bar"}
+	t.Run("single rule", func(t *testing.T) {
+		rule, err := makePrometheusRule(*objective, false, false, "")
+		require.NoError(t, err)
+		require.Equal(t, want, rule.Labels)
+		require.Equal(t, original.Labels, objective.Labels)
+	})
+
+	t.Run("split rules", func(t *testing.T) {
+		objective := objective.DeepCopy()
+		objective.Spec.PerformanceOverAccuracy = true
+		objective.Spec.RuleOutput = &pyrrav1alpha1.RuleOutput{
+			ShortRulesLabels: map[string]string{
+				"generate.kyverno.io/trigger-name": "trigger",
+				managedByLabel:                     "flux",
+				"team":                             "short",
+			},
+			LongRulesLabels: map[string]string{"prometheus": "long"},
+		}
+		original := objective.DeepCopy()
+
+		short, long, err := makeSplitPrometheusRules(*objective, false, false, "")
+		require.NoError(t, err)
+		require.Equal(t, map[string]string{slo.PropagationLabelsPrefix + "team": "foo", "team": "short", managedByLabel: "flux"}, short.Labels)
+		require.Equal(t, map[string]string{slo.PropagationLabelsPrefix + "team": "foo", "team": "bar", "prometheus": "long"}, long.Labels)
+		require.Equal(t, original.Labels, objective.Labels)
+		require.Equal(t, original.Spec.RuleOutput, objective.Spec.RuleOutput)
+	})
+}
+
 func Test_makeSplitPrometheusRules(t *testing.T) {
 	perfSLO := httpSLO.DeepCopy()
 	perfSLO.Spec.PerformanceOverAccuracy = true
