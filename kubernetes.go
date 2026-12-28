@@ -125,7 +125,7 @@ func init() {
 
 func cmdKubernetes(
 	logger log.Logger,
-	metricsAddr string,
+	listenAddr, metricsAddr string,
 	configMapMode, genericRules, disableWebhooks bool,
 	certFile, privateKeyFile string,
 	mimirClient *mimir.Client,
@@ -221,16 +221,17 @@ func cmdKubernetes(
 		connecthttp.Mount(router, srv, connecthttp.WithReadMaxBytes(0))
 
 		server := http.Server{
-			Addr:      ":9444",
+			Addr:      listenAddr,
 			Handler:   router,
 			Protocols: httpProtocols(),
 		}
 
 		gr.Add(func() error {
 			if certFile != "" && privateKeyFile != "" {
-				setupLog.Info("serving with TLS", "cert", certFile, "key", privateKeyFile)
+				setupLog.Info("serving with TLS", "address", server.Addr, "cert", certFile, "key", privateKeyFile)
 				return server.ListenAndServeTLS(certFile, privateKeyFile)
 			}
+			setupLog.Info("starting up HTTP API", "address", server.Addr)
 			return server.ListenAndServe()
 		}, func(_ error) {
 			shutdownCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
