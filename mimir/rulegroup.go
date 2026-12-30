@@ -8,7 +8,7 @@ import (
 	"net/http"
 
 	"github.com/prometheus/prometheus/model/rulefmt"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // SetRuleGroup creates or updates a rule group.

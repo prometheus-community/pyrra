@@ -1,6 +1,4 @@
 version: "2"
-run:
-  go: "1.24"
 output:
   formats:
     text:
@@ -61,7 +59,7 @@ formatters:
       extra-rules: true
     goimports:
       local-prefixes:
-        - github.com/pyrra-dev/pyrra
+        - github.com/prometheus-community/pyrra
   exclusions:
     generated: lax
     paths:

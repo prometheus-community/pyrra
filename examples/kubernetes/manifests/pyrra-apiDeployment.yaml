@@ -29,7 +29,7 @@ spec:
         - api
         - --api-url=http://pyrra-kubernetes.monitoring.svc.cluster.local:9444
         - --prometheus-url=http://prometheus-k8s.monitoring.svc.cluster.local:9090
-        image: ghcr.io/pyrra-dev/pyrra:v0.9.0
+        image: ghcr.io/prometheus-community/pyrra:v0.9.0
         name: pyrra
         ports:
         - containerPort: 9099

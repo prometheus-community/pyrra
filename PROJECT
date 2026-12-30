@@ -1,5 +1,5 @@
 domain: pyrra.dev
-repo: github.com/pyrra-dev/pyrra
+repo: github.com/prometheus-community/pyrra
 resources:
 - group: pyrra
   kind: ServiceLevelObjective
