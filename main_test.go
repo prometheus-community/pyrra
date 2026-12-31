@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"github.com/alecthomas/kong"
 	"github.com/dgraph-io/ristretto/v2"
 	"github.com/go-kit/log"
 	prometheusapiv1 "github.com/prometheus/client_golang/api/prometheus/v1"
@@ -830,4 +831,43 @@ spec:
 		require.Error(t, err)
 		require.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
 	})
+}
+
+func TestCLIEnvironmentVariables(t *testing.T) {
+	t.Setenv("PYRRA_PROMETHEUS_BASIC_AUTH_USERNAME", "user")
+	t.Setenv("PYRRA_PROMETHEUS_BASIC_AUTH_PASSWORD", "s3cret")
+	t.Setenv("PYRRA_LOG_LEVEL", "debug")
+	t.Setenv("PYRRA_ENABLE_PROMETHEUS_3_MIGRATION", "false")
+
+	parser, err := kong.New(&CLI, kongOptions()...)
+	require.NoError(t, err)
+	_, err = parser.Parse([]string{"api"})
+	require.NoError(t, err)
+
+	require.Equal(t, "user", CLI.API.PrometheusBasicAuthUsername)
+	require.Equal(t, "s3cret", string(CLI.API.PrometheusBasicAuthPassword))
+	require.Equal(t, "debug", CLI.LogLevel)
+	require.False(t, CLI.API.EnablePrometheus3Migration)
+}
+
+func TestCLIFlagOverridesEnvironmentVariable(t *testing.T) {
+	t.Setenv("PYRRA_LOG_LEVEL", "debug")
+
+	parser, err := kong.New(&CLI, kongOptions()...)
+	require.NoError(t, err)
+	_, err = parser.Parse([]string{"api", "--log-level=error"})
+	require.NoError(t, err)
+
+	require.Equal(t, "error", CLI.LogLevel)
+}
+
+func TestCLIVersionIgnoresEnvironmentVariable(t *testing.T) {
+	// A PYRRA_VERSION variable (e.g. set by a Kubernetes Service named
+	// "pyrra" or a user's shell) must not trigger the --version flag.
+	t.Setenv("PYRRA_VERSION", "1")
+
+	parser, err := kong.New(&CLI, kongOptions()...)
+	require.NoError(t, err)
+	_, err = parser.Parse([]string{"api"})
+	require.NoError(t, err)
 }
