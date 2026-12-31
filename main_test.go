@@ -831,3 +831,75 @@ spec:
 		require.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
 	})
 }
+
+type fakeBackend struct {
+	objectives []*objectivesv1alpha1.Objective
+}
+
+func (f *fakeBackend) List(context.Context, *objectivesv1alpha1.ListRequest) (*objectivesv1alpha1.ListResponse, error) {
+	return &objectivesv1alpha1.ListResponse{Objectives: f.objectives}, nil
+}
+
+// TestObjectiveServerListGroupingMultipleObjectives checks that the grouping
+// matchers are applied to the queries of every returned objective, not only to
+// the first one.
+func TestObjectiveServerListGroupingMultipleObjectives(t *testing.T) {
+	latencyNative := func(name, job string) string {
+		return `apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+  name: ` + name + `
+spec:
+  target: '99'
+  window: 4w
+  indicator:
+    latencyNative:
+      latency: 200ms
+      total:
+        metric: foo_duration_seconds{job="` + job + `"}
+`
+	}
+	boolGauge := func(name, job string) string {
+		return `apiVersion: pyrra.dev/v1alpha1
+kind: ServiceLevelObjective
+metadata:
+  name: ` + name + `
+spec:
+  target: '99'
+  window: 4w
+  indicator:
+    bool_gauge:
+      metric: up{job="` + job + `"}
+`
+	}
+
+	for _, tc := range []struct {
+		name    string
+		configs []string
+	}{
+		{"latencyNative", []string{latencyNative("a", "one"), latencyNative("b", "two")}},
+		{"boolGauge", []string{boolGauge("a", "one"), boolGauge("b", "two")}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backend := &fakeBackend{}
+			for _, config := range tc.configs {
+				objective, err := objectiveFromConfig(context.Background(), config, "")
+				require.NoError(t, err)
+				backend.objectives = append(backend.objectives, objectivesv1alpha1.FromInternal(objective))
+			}
+
+			server := &objectiveServer{client: backend}
+			resp, err := server.List(context.Background(), &objectivesv1alpha1.ListRequest{
+				Grouping: `{job="grouped"}`,
+			})
+			require.NoError(t, err)
+			require.Len(t, resp.Objectives, 2)
+
+			for _, o := range resp.Objectives {
+				require.Contains(t, o.Queries.CountTotal, `job="grouped"`, o.Labels[model.MetricNameLabel])
+				require.NotContains(t, o.Queries.CountTotal, `job="one"`, o.Labels[model.MetricNameLabel])
+				require.NotContains(t, o.Queries.CountTotal, `job="two"`, o.Labels[model.MetricNameLabel])
+			}
+		})
+	}
+}

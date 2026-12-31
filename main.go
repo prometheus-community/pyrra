@@ -926,25 +926,34 @@ func (s *objectiveServer) List(ctx context.Context, req *objectivesv1alpha1.List
 					oi.Indicator.Latency.Total.LabelMatchers = append(oi.Indicator.Latency.Total.LabelMatchers, m)
 				}
 			case slo.LatencyNative:
+				// Work on a copy, so the matchers are applied to every objective in the response.
+				remaining := make(map[string]*labels.Matcher, len(groupingMatchers))
+				for _, matcher := range groupingMatchers {
+					remaining[matcher.Name] = &labels.Matcher{Type: matcher.Type, Name: matcher.Name, Value: matcher.Value}
+				}
 				for _, m := range oi.Indicator.LatencyNative.Total.LabelMatchers {
 					if rm, replace := groupingMatchers[m.Name]; replace {
 						m.Type = rm.Type
 						m.Value = rm.Value
-						delete(groupingMatchers, m.Name)
+						delete(remaining, m.Name)
 					}
 				}
-				for _, m := range groupingMatchers {
+				for _, m := range remaining {
 					oi.Indicator.LatencyNative.Total.LabelMatchers = append(oi.Indicator.LatencyNative.Total.LabelMatchers, m)
 				}
 			case slo.BoolGauge:
+				remaining := make(map[string]*labels.Matcher, len(groupingMatchers))
+				for _, matcher := range groupingMatchers {
+					remaining[matcher.Name] = &labels.Matcher{Type: matcher.Type, Name: matcher.Name, Value: matcher.Value}
+				}
 				for _, m := range oi.Indicator.BoolGauge.LabelMatchers {
 					if rm, replace := groupingMatchers[m.Name]; replace {
 						m.Type = rm.Type
 						m.Value = rm.Value
-						delete(groupingMatchers, m.Name)
+						delete(remaining, m.Name)
 					}
 				}
-				for _, m := range groupingMatchers {
+				for _, m := range remaining {
 					oi.Indicator.BoolGauge.LabelMatchers = append(oi.Indicator.BoolGauge.LabelMatchers, m)
 				}
 			}
