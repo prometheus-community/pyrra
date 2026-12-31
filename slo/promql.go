@@ -1101,10 +1101,17 @@ func (o Objective) DurationRange(timerange time.Duration, percentile float64) st
 func groupingLabels(errorMatchers, totalMatchers []*labels.Matcher) []string {
 	groupingLabels := map[string]struct{}{}
 	for _, m := range errorMatchers {
-		groupingLabels[m.Name] = struct{}{}
-	}
-	for _, m := range totalMatchers {
-		delete(groupingLabels, m.Name)
+		if m.Name == model.MetricNameLabel {
+			continue
+		}
+		// Labels the total selects in exactly the same way don't need to be kept.
+		// Otherwise, the errors still filter on this label (e.g. total phase!="connecting"
+		// and errors phase="failed") and it has to survive the aggregation.
+		if !slices.ContainsFunc(totalMatchers, func(t *labels.Matcher) bool {
+			return t.Name == m.Name && t.Type == m.Type && t.Value == m.Value
+		}) {
+			groupingLabels[m.Name] = struct{}{}
+		}
 	}
 
 	// This deletes the le label as grouping by it should usually not be wanted,

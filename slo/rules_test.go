@@ -1438,6 +1438,25 @@ func TestObjective_IncreaseRules(t *testing.T) {
 			}},
 		},
 	}, {
+		// The errors filter on code=~"5.." while the total filters on code!="429".
+		// code must survive the aggregation, otherwise the errors never match.
+		name: "http-ratio-total-not-equal",
+		slo:  objectiveHTTPRatioTotalNotEqual(),
+		rules: monitoringv1.RuleGroup{
+			Name:     "monitoring-http-errors-increase",
+			Interval: monitoringDuration("2m30s"),
+			Rules: []monitoringv1.Rule{{
+				Record: "http_requests:increase4w",
+				Expr:   intstr.FromString(`sum by (code) (increase(http_requests_total{code!="429",job="thanos-receive-default"}[4w]))`),
+				Labels: map[string]string{"job": "thanos-receive-default", "slo": "monitoring-http-errors"},
+			}, {
+				Alert:  "SLOMetricAbsent",
+				Expr:   intstr.FromString(`absent(http_requests_total{code!="429",job="thanos-receive-default"}) == 1`),
+				For:    monitoringDuration("10m"),
+				Labels: map[string]string{"job": "thanos-receive-default", "slo": "monitoring-http-errors", "severity": "critical"},
+			}},
+		},
+	}, {
 		name: "http-ratio-less-accuracy",
 		slo:  objectiveHTTPRatioGroupingLessAccurate(),
 		rules: monitoringv1.RuleGroup{
@@ -1878,7 +1897,7 @@ func TestObjective_IncreaseRules(t *testing.T) {
 		},
 	}}
 
-	require.Len(t, testcases, 21)
+	require.Len(t, testcases, 22)
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {

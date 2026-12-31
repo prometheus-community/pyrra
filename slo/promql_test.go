@@ -74,6 +74,17 @@ var (
 		o.Indicator.Ratio.Errors.LabelMatchers = append(o.Indicator.Ratio.Errors.LabelMatchers, matcher)
 		return o
 	}
+	// objectiveHTTPRatioTotalNotEqual has the total and the errors filter on the
+	// same label differently: the total excludes 429s while the errors select 5xx.
+	objectiveHTTPRatioTotalNotEqual = func() Objective {
+		o := objectiveHTTPRatio()
+		o.Indicator.Ratio.Total.LabelMatchers = append(o.Indicator.Ratio.Total.LabelMatchers, &labels.Matcher{
+			Type:  labels.MatchNotEqual,
+			Name:  "code",
+			Value: "429",
+		})
+		return o
+	}
 	objectiveGRPCRatio = func() Objective {
 		return Objective{
 			Labels:      labels.FromStrings(model.MetricNameLabel, "monitoring-grpc-errors"),
